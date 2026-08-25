@@ -1,0 +1,249 @@
+/*
+ * Welpopup - 访客欢迎弹窗样式
+ *
+ * 说明：本文件由 Plugin.php 读取后内联输出到页面（<style>），
+ * 不通过 <link> 加载，避免路径与资源加载问题。
+ * 所有选择器均带 welpopup- 前缀，避免与主题样式冲突。
+ */
+
+/* 弹窗容器：固定定位、顶级 z-index（位置由 welpopup-pos-* 类控制） */
+#welpopup-container.welpopup-container {
+    position: fixed;
+    z-index: 9999;
+    width: var(--welpopup-width, 280px);
+    padding: var(--welpopup-padding, 16px);
+    background: #ffffff;
+    color: #333333;
+    font-size: var(--welpopup-font-size, 14px);
+    line-height: 1.6;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+    box-sizing: border-box;
+    overflow: hidden;
+
+    /* 位置：默认右上角（其它值由 welpopup-pos-* 类覆盖） */
+    top: var(--welpopup-top, 20px);
+    right: var(--welpopup-right, 20px);
+    bottom: var(--welpopup-bottom, auto);
+    left: var(--welpopup-left, auto);
+
+    /* 进出场动画：默认从右侧轻微位移进入（其它方向由 welpopup-pos-* 类覆盖） */
+    opacity: 0;
+    transform: var(--welpopup-offset, translateX(40px));
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+/* 位置变体：四角定位 + 对应进入方向 */
+.welpopup-pos-top-right {
+    --welpopup-top: 20px;
+    --welpopup-right: 20px;
+    --welpopup-bottom: auto;
+    --welpopup-left: auto;
+    --welpopup-offset: translateX(40px);
+}
+
+.welpopup-pos-top-left {
+    --welpopup-top: 20px;
+    --welpopup-right: auto;
+    --welpopup-bottom: auto;
+    --welpopup-left: 20px;
+    --welpopup-offset: translateX(-40px);
+}
+
+.welpopup-pos-bottom-right {
+    --welpopup-top: auto;
+    --welpopup-right: 20px;
+    --welpopup-bottom: 20px;
+    --welpopup-left: auto;
+    --welpopup-offset: translateX(40px);
+}
+
+.welpopup-pos-bottom-left {
+    --welpopup-top: auto;
+    --welpopup-right: auto;
+    --welpopup-bottom: 20px;
+    --welpopup-left: 20px;
+    --welpopup-offset: translateX(-40px);
+}
+
+/* 淡入状态：归位移 + 不透明（用 transform 直接覆盖各位置的 offset） */
+#welpopup-container.welpopup-container.welpopup-visible {
+    opacity: 1;
+    transform: translate(0, 0);
+}
+
+/* 淡出状态（点击关闭或进度条走完）：朝原方向滑出 */
+#welpopup-container.welpopup-container.welpopup-pos-top-right.welpopup-closing,
+#welpopup-container.welpopup-container.welpopup-pos-bottom-right.welpopup-closing {
+    opacity: 0;
+    transform: translateX(40px);
+}
+
+#welpopup-container.welpopup-container.welpopup-pos-top-left.welpopup-closing,
+#welpopup-container.welpopup-container.welpopup-pos-bottom-left.welpopup-closing {
+    opacity: 0;
+    transform: translateX(-40px);
+}
+
+/* 暗色模式：JS 主动检测（系统主题 + 页面背景亮度）后给容器加 .welpopup-dark 类 */
+#welpopup-container.welpopup-container.welpopup-dark {
+    background: #2b2d31;
+    color: #e6e6e6;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+#welpopup-container.welpopup-container.welpopup-dark .welpopup-close {
+    color: #e6e6e6;
+}
+
+#welpopup-container.welpopup-container.welpopup-dark .welpopup-close:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* 媒体查询作为兜底：跟随系统亮暗色 */
+@media (prefers-color-scheme: dark) {
+    #welpopup-container.welpopup-container:not(.welpopup-light) {
+        background: #2b2d31;
+        color: #e6e6e6;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    #welpopup-container.welpopup-container:not(.welpopup-light) .welpopup-close {
+        color: #e6e6e6;
+    }
+
+    #welpopup-container.welpopup-container:not(.welpopup-light) .welpopup-close:hover {
+        background: rgba(255, 255, 255, 0.12);
+    }
+}
+
+/* ===== 液态玻璃卡片 ===== */
+
+/* 基础玻璃样式：覆盖默认的纯色背景，使用半透明 + backdrop-filter 模糊 */
+#welpopup-container.welpopup-container.welpopup-card-glass {
+    background: rgba(255, 255, 255, 0.45);
+    color: #1a1a1a;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: blur(var(--welpopup-glass-blur, 14px)) saturate(1.6) brightness(1.05);
+    backdrop-filter: blur(var(--welpopup-glass-blur, 14px)) saturate(1.6) brightness(1.05);
+}
+
+/* 折射等级：1 轻微 / 2 中等 / 3 强烈（叠加 SVG displacementMap） */
+#welpopup-container.welpopup-container.welpopup-card-glass.welpopup-refraction-1,
+#welpopup-container.welpopup-container.welpopup-card-glass.welpopup-refraction-2,
+#welpopup-container.welpopup-container.welpopup-card-glass.welpopup-refraction-3 {
+    -webkit-backdrop-filter: blur(var(--welpopup-glass-blur, 14px)) saturate(1.6) brightness(1.05) url(#welpopup-glass);
+    backdrop-filter: blur(var(--welpopup-glass-blur, 14px)) saturate(1.6) brightness(1.05) url(#welpopup-glass);
+}
+
+/* 玻璃 + 暗色：深色半透明 */
+#welpopup-container.welpopup-container.welpopup-card-glass.welpopup-dark {
+    background: rgba(30, 32, 36, 0.45);
+    color: #f0f0f0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+#welpopup-container.welpopup-container.welpopup-card-glass.welpopup-dark .welpopup-close {
+    color: #f0f0f0;
+}
+
+#welpopup-container.welpopup-container.welpopup-card-glass.welpopup-dark .welpopup-close:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* 媒体查询兜底：暗色玻璃 */
+@media (prefers-color-scheme: dark) {
+    #welpopup-container.welpopup-container.welpopup-card-glass:not(.welpopup-light) {
+        background: rgba(30, 32, 36, 0.45);
+        color: #f0f0f0;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+}
+
+/* 顶部进度条轨道 */
+.welpopup-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    overflow: hidden;
+}
+
+/* 进度条：宽度增长 + 光泽流动 */
+.welpopup-progress-inner {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--welpopup-bar-color, #FFB6C1),
+        transparent
+    );
+    background-size: 200% 100%;
+    transform-origin: left center;
+    animation:
+        welpopup-progress-grow var(--welpopup-duration, 5s) linear forwards,
+        welpopup-progress-flow 1.2s linear infinite;
+}
+
+/* 进度条从左侧增长到右侧 */
+@keyframes welpopup-progress-grow {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+}
+
+/* 进度条光泽流动 */
+@keyframes welpopup-progress-flow {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+}
+
+/* 右上角关闭按钮 */
+#welpopup-close.welpopup-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 18px;
+    line-height: 20px;
+    text-align: center;
+    cursor: pointer;
+    opacity: 0.55;
+    transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+#welpopup-close.welpopup-close:hover {
+    opacity: 1;
+    background: rgba(128, 128, 128, 0.18);
+}
+
+/* 弹窗文字内容 */
+.welpopup-content {
+    display: block;
+}
+
+/* 每行文字独立一行，行间距适中 */
+.welpopup-line {
+    display: block;
+    margin: 0 0 6px 0;
+    word-break: break-all;
+}
+
+.welpopup-line:last-child {
+    margin-bottom: 0;
+}

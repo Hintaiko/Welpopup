@@ -1,0 +1,14 @@
+# 构建/打包产物
+Welpopup.zip
+*.zip
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# 系统
+Thumbs.db
+desktop.ini
